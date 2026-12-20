@@ -53,13 +53,13 @@ const questions = [
   ['What is included in the warranty?', 'Coverage depends on the agreed specification and contract. The applicable terms will be set out in your quotation.'],
 ];
 const buildStages = [
-  ['01', 'A strong start.', 'Our illustrated 20 ft × 10 ft living capsule rests on raised supports. The foundation is planned around your site.'],
-  ['02', 'The capsule takes shape.', 'A welded GP pipe frame sets out the long footprint and gently rounded capsule silhouette.'],
-  ['03', 'Comfort inside.', 'The floor uses fiber cement board and tile cladding. Insulation sits between the GP sheet body and the interior ceiling.'],
-  ['04', 'Light comes in.', '10 mm toughened glass on the front and back areas brings daylight into the living space.'],
-  ['05', 'Made for living.', 'A queen-size bed, two-seat sofa, wardrobe, bathroom fittings and ambient lighting make the space usable.'],
-  ['06', 'Weather ready.', 'Epoxy primer, waterproofed joints and a PU painted exterior complete the rounded protective shell.'],
-  ['07', 'Ready to make yours.', 'This 200 sq ft illustration shows one possible layout. We tailor the design and specifications to your project.'],
+  ['01', 'A strong start.', 'This 14 ft × 10 ft capsule rests on raised steel supports. We plan the foundation around your site.'],
+  ['02', 'The capsule takes shape.', 'A welded steel frame defines the floor, roof and rounded corners.'],
+  ['03', 'Comfort inside.', 'A tiled floor with a warm wood finish runs from the entrance to the back wall. Insulation lines the shell.'],
+  ['04', 'Light comes in.', 'Five glass panels span the front. The centre panel opens out to keep the floor space clear inside.'],
+  ['05', 'Made for living.', 'The bed and armchair sit on the left. A wardrobe and mini fridge fit beside the bathroom, with the washbasin near the entrance.'],
+  ['06', 'Weather ready.', 'The white shell curves around the roof and sides. A recessed timber surround frames the glass entrance.'],
+  ['07', 'Ready to make yours.', 'The curtains part and the door opens onto a full-width deck. Explore this 140 sq ft layout or plan your own.'],
 ];
 
 function BuildStory() {
@@ -67,6 +67,11 @@ function BuildStory() {
   const [progress, setProgress] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   useEffect(() => {
+    // On a fresh visit the browser can look for the anchor before React mounts.
+    const hash = window.location.hash;
+    if (window.scrollY === 0 && (hash === '#build' || hash === '#capsule-140')) {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+    }
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const updatePreference = () => setReducedMotion(preference.matches);
     updatePreference(); preference.addEventListener('change', updatePreference);
@@ -74,11 +79,23 @@ function BuildStory() {
     const update = () => {
       const el = section.current;
       if (el) {
-        const rect = el.getBoundingClientRect();
-        // Complete the assembly when the final story card reaches the reading position.
-        const cardHeight = el.querySelector('.build-step')?.getBoundingClientRect().height || window.innerHeight;
-        const travel = Math.max(1, rect.height - cardHeight);
-        setProgress(Math.max(0, Math.min(1, (window.innerHeight * .5 - rect.top - cardHeight * .5) / travel)));
+        // Use the cards themselves. On mobile the sticky preview occupies a
+        // separate row, so the text is read in the space below the preview.
+        const first = el.querySelector('.build-step').getBoundingClientRect();
+        const last = el.querySelector('.build-step:last-child').getBoundingClientRect();
+        const preview = el.querySelector('.build-sticky');
+        const stacked = window.matchMedia('(max-width: 850px)').matches;
+        const top = parseFloat(getComputedStyle(preview).top) + (stacked ? preview.offsetHeight : 0);
+        const readingLine = (window.innerHeight + top) / 2;
+        const start = first.top + first.height / 2;
+        // The last card has extra space to explore the finished capsule.
+        // Keep that space out of the animation timeline.
+        const end = last.top + first.height / 2;
+        const steps = buildStages.length - 1;
+        const position = steps * (readingLine - start) / Math.max(1, end - start);
+        const finish = steps - 1;
+        const stage = position <= finish ? position : finish + (position - finish) / .68;
+        setProgress(Math.max(0, Math.min(1, stage / steps)));
       }
       ticking = false;
     };
@@ -86,11 +103,20 @@ function BuildStory() {
     update(); window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll);
     return () => { preference.removeEventListener('change', updatePreference); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
   }, []);
-  const current = Math.min(6, Math.floor(progress * 7));
+  const current = Math.round(progress * (buildStages.length - 1));
   return <section className="build-story" id="build" aria-label="How a capsule takes shape">
     <div className="build-head wrap"><span className="eyebrow">THE MAKING OF A SPACE</span><h2>Watch an idea<br/><em>come together.</em></h2><p>Scroll to build a capsule, one layer at a time.</p></div>
     <div className="build-layout" ref={section}>
-      <div className="build-copy">{buildStages.map(([number,title,desc],i) => <article className={`build-step ${current===i?'active':''}`} key={number}><div><span className="build-number">{number} <span>/ 07</span></span><h3>{title}</h3><p>{desc}</p>{i === 6 && <a className="button dark" href="#contact">Start your project ↗</a>}</div></article>)}</div>
+      <div className="build-copy">{buildStages.map(([number,title,desc],i) => (
+        <article id={i === 6 ? 'capsule-140' : undefined} className={`build-step ${current===i?'active':''}`} key={number}>
+          <div>
+            <span className="build-number">{number} <span>/ 07</span></span>
+            <h3>{title}</h3>
+            <p>{desc}</p>
+            {i === 6 && <a className="button dark" href="#contact">Start your project ↗</a>}
+          </div>
+        </article>
+      ))}</div>
       <div className="build-sticky"><div className="build-viewport"><Suspense fallback={<div className="assembly-loading">Preparing the capsule…</div>}><CapsuleAssembly progress={progress} reducedMotion={reducedMotion}/></Suspense><div className="build-display"><span>CAPSULE CULTURE <span>·</span> THE BUILD</span><strong>{String(current+1).padStart(2,'0')} <i>/ 07</i></strong></div><div className="build-progress"><span style={{width:`${Math.max(4,progress*100)}%`}}/></div><div className="build-caption">Architectural illustration · Specifications vary by project</div></div></div>
     </div>
   </section>;
