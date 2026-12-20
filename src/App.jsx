@@ -67,6 +67,11 @@ function BuildStory() {
   const [progress, setProgress] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   useEffect(() => {
+    // On a fresh visit the browser can look for the anchor before React mounts.
+    const hash = window.location.hash;
+    if (window.scrollY === 0 && (hash === '#build' || hash === '#capsule-140')) {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+    }
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const updatePreference = () => setReducedMotion(preference.matches);
     updatePreference(); preference.addEventListener('change', updatePreference);
@@ -83,8 +88,9 @@ function BuildStory() {
         const top = parseFloat(getComputedStyle(preview).top) + (stacked ? preview.offsetHeight : 0);
         const readingLine = (window.innerHeight + top) / 2;
         const start = first.top + first.height / 2;
-        // Finish before the last card centres and hold while the reader scrolls on.
-        const end = last.top + last.height / 2;
+        // The last card has extra space to explore the finished capsule.
+        // Keep that space out of the animation timeline.
+        const end = last.top + first.height / 2;
         const steps = buildStages.length - 1;
         const position = steps * (readingLine - start) / Math.max(1, end - start);
         const finish = steps - 1;
@@ -101,7 +107,16 @@ function BuildStory() {
   return <section className="build-story" id="build" aria-label="How a capsule takes shape">
     <div className="build-head wrap"><span className="eyebrow">THE MAKING OF A SPACE</span><h2>Watch an idea<br/><em>come together.</em></h2><p>Scroll to build a capsule, one layer at a time.</p></div>
     <div className="build-layout" ref={section}>
-      <div className="build-copy">{buildStages.map(([number,title,desc],i) => <article className={`build-step ${current===i?'active':''}`} key={number}><div><span className="build-number">{number} <span>/ 07</span></span><h3>{title}</h3><p>{desc}</p>{i === 6 && <a className="button dark" href="#contact">Start your project ↗</a>}</div></article>)}</div>
+      <div className="build-copy">{buildStages.map(([number,title,desc],i) => (
+        <article id={i === 6 ? 'capsule-140' : undefined} className={`build-step ${current===i?'active':''}`} key={number}>
+          <div>
+            <span className="build-number">{number} <span>/ 07</span></span>
+            <h3>{title}</h3>
+            <p>{desc}</p>
+            {i === 6 && <a className="button dark" href="#contact">Start your project ↗</a>}
+          </div>
+        </article>
+      ))}</div>
       <div className="build-sticky"><div className="build-viewport"><Suspense fallback={<div className="assembly-loading">Preparing the capsule…</div>}><CapsuleAssembly progress={progress} reducedMotion={reducedMotion}/></Suspense><div className="build-display"><span>CAPSULE CULTURE <span>·</span> THE BUILD</span><strong>{String(current+1).padStart(2,'0')} <i>/ 07</i></strong></div><div className="build-progress"><span style={{width:`${Math.max(4,progress*100)}%`}}/></div><div className="build-caption">Architectural illustration · Specifications vary by project</div></div></div>
     </div>
   </section>;
