@@ -74,11 +74,22 @@ function BuildStory() {
     const update = () => {
       const el = section.current;
       if (el) {
-        const rect = el.getBoundingClientRect();
-        // Complete the assembly when the final story card reaches the reading position.
-        const cardHeight = el.querySelector('.build-step')?.getBoundingClientRect().height || window.innerHeight;
-        const travel = Math.max(1, rect.height - cardHeight);
-        setProgress(Math.max(0, Math.min(1, (window.innerHeight * .5 - rect.top - cardHeight * .5) / travel)));
+        // Use the cards themselves. On mobile the sticky preview occupies a
+        // separate row, so the text is read in the space below the preview.
+        const first = el.querySelector('.build-step').getBoundingClientRect();
+        const last = el.querySelector('.build-step:last-child').getBoundingClientRect();
+        const preview = el.querySelector('.build-sticky');
+        const stacked = window.matchMedia('(max-width: 850px)').matches;
+        const top = parseFloat(getComputedStyle(preview).top) + (stacked ? preview.offsetHeight : 0);
+        const readingLine = (window.innerHeight + top) / 2;
+        const start = first.top + first.height / 2;
+        // Finish before the last card centres and hold while the reader scrolls on.
+        const end = last.top + last.height / 2;
+        const steps = buildStages.length - 1;
+        const position = steps * (readingLine - start) / Math.max(1, end - start);
+        const finish = steps - 1;
+        const stage = position <= finish ? position : finish + (position - finish) / .68;
+        setProgress(Math.max(0, Math.min(1, stage / steps)));
       }
       ticking = false;
     };
@@ -86,7 +97,7 @@ function BuildStory() {
     update(); window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll);
     return () => { preference.removeEventListener('change', updatePreference); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
   }, []);
-  const current = Math.min(6, Math.floor(progress * 7));
+  const current = Math.round(progress * (buildStages.length - 1));
   return <section className="build-story" id="build" aria-label="How a capsule takes shape">
     <div className="build-head wrap"><span className="eyebrow">THE MAKING OF A SPACE</span><h2>Watch an idea<br/><em>come together.</em></h2><p>Scroll to build a capsule, one layer at a time.</p></div>
     <div className="build-layout" ref={section}>
