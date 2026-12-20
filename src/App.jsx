@@ -53,13 +53,13 @@ const questions = [
   ['What is included in the warranty?', 'Coverage depends on the agreed specification and contract. The applicable terms will be set out in your quotation.'],
 ];
 const buildStages = [
-  ['01', 'A strong start.', 'Our illustrated 20 ft × 10 ft living capsule rests on raised supports. The foundation is planned around your site.'],
-  ['02', 'The capsule takes shape.', 'A welded GP pipe frame sets out the long footprint and gently rounded capsule silhouette.'],
-  ['03', 'Comfort inside.', 'The floor uses fiber cement board and tile cladding. Insulation sits between the GP sheet body and the interior ceiling.'],
-  ['04', 'Light comes in.', '10 mm toughened glass on the front and back areas brings daylight into the living space.'],
-  ['05', 'Made for living.', 'A queen-size bed, two-seat sofa, wardrobe, bathroom fittings and ambient lighting make the space usable.'],
-  ['06', 'Weather ready.', 'Epoxy primer, waterproofed joints and a PU painted exterior complete the rounded protective shell.'],
-  ['07', 'Ready to make yours.', 'This 200 sq ft illustration shows one possible layout. We tailor the design and specifications to your project.'],
+  ['01', 'A strong start.', 'This 14 ft × 10 ft capsule rests on raised steel supports. We plan the foundation around your site.'],
+  ['02', 'The capsule takes shape.', 'A welded steel frame defines the floor, roof and rounded corners.'],
+  ['03', 'Comfort inside.', 'A tiled floor with a warm wood finish runs from the entrance to the back wall. Insulation lines the shell.'],
+  ['04', 'Light comes in.', 'Five glass panels span the front. The centre panel opens out to keep the floor space clear inside.'],
+  ['05', 'Made for living.', 'The bed and armchair sit on the left. A wardrobe and mini fridge fit beside the bathroom, with the washbasin near the entrance.'],
+  ['06', 'Weather ready.', 'The white shell curves around the roof and sides. A recessed timber surround frames the glass entrance.'],
+  ['07', 'Ready to make yours.', 'The curtains part and the door opens onto a full-width deck. Explore this 140 sq ft layout or plan your own.'],
 ];
 
 function BuildStory() {
